@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Email Generator — ডেমো ল্যান্ডিং পেজ</title>
+  <style>
+    :root{
+      --bg:#f6f8fb; --card:#fff; --accent:#3b82f6; --muted:#6b7280;
+      --success:#10b981;
+    }
+    body{font-family:Inter,ui-sans-serif,system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,#f8fafc, #eef2ff); margin:0; padding:40px; color:#111}
+    .container{max-width:980px; margin:0 auto;}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+    h1{margin:0;font-size:22px}
+    .card{background:var(--card); border-radius:12px; padding:22px; box-shadow:0 6px 18px rgba(13,22,40,0.06)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+    input[type="text"], select, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;font-size:14px}
+    textarea{min-height:100px; resize:vertical}
+    .row{display:flex;gap:12px;align-items:center}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid #e6e9ef;color:#111}
+    .preview{background:#f8fafc;border:1px dashed #e2e8f0;padding:12px;border-radius:8px; font-family:monospace}
+    .muted{color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .bulk-list{max-height:260px;overflow:auto;background:#fff;border:1px solid #eef2ff;padding:12px;border-radius:8px}
+    .small{font-size:13px}
+    .success{color:var(--success);font-weight:600}
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Email Generator — ডেমো ল্যান্ডিং পেজ</h1>
+    </header>
+
+    <div class="card" role="main">
+      <p class="muted">এই পেজটি কেবল ডেমো উদ্দেশ্যে — এটি <strong>কোনো বাস্তব Gmail অ্যাকাউন্ট তৈরি করবে না</strong> এবং কোনো ভেরিফিকেশন মেসেজ রিসিভও করবে না।</p>
+
+      <div style="margin-top:18px" class="grid">
+        <div>
+          <label for="name">Name (নাম)</label>
+          <input id="name" type="text" placeholder="your.name or RezaIslam" />
+
+          <label style="margin-top:12px" for="domain">Domain</label>
+          <select id="domain">
+            <option value="gmail.com">gmail.com</option>
+            <option value="example.com">example.com</option>
+            <option value="mail.com">mail.com</option>
+          </select>
+
+          <label style="margin-top:12px" for="subject">Subject</label>
+          <input id="subject" type="text" value="Hello from Email Generator" />
+
+          <label style="margin-top:12px" for="body">Body</label>
+          <textarea id="body">This is a prefilled (demo) message. এই মেসেজটি লোকাল ডেমো জন্য।</textarea>
+
+          <div class="controls">
+            <button id="openMail" class="btn btn-primary">Open mailto</button>
+            <button id="copyPreview" class="btn btn-ghost">Copy email</button>
+            <button id="createLink" class="btn btn-primary">Create & Copy Link</button>
+            <button id="generateCode" class="btn btn-ghost">Generate code (simulate)</button>
+          </div>
+
+          <div style="margin-top:10px" class="muted small">
+            <strong>নোট:</strong> "Open mailto" আপনার ডিফল্ট মেইল ক্লায়েন্ট খুলবে (টেস্ট উদ্দেশ্যে)। কোনো সার্ভারে কনফিগার করা নেই।
+          </div>
+        </div>
+
+        <div>
+          <label>Email (preview)</label>
+          <div class="preview" id="preview">@gmail.com</div>
+
+          <label style="margin-top:12px">Simulated verification code</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="preview" id="codePreview">—</div>
+            <button id="copyCode" class="btn btn-ghost small">Copy code</button>
+          </div>
+
+          <label style="margin-top:12px">Bulk generate (ফেক/টেস্ট ইমেইল)</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="bulkCount" type="number" min="1" max="5000" value="10" style="width:120px;padding:8px;border-radius:8px;border:1px solid #e6e9ef" />
+            <button id="bulkGenerate" class="btn btn-primary">Generate list</button>
+            <button id="downloadCSV" class="btn btn-ghost">Download CSV</button>
+          </div>
+          <div class="bulk-list" id="bulkList">No items yet.</div>
+        </div>
+      </div>
+
+      <footer>
+        <p><strong>সতর্কতা:</strong> যদি আপনার উদ্দেশ্য বৈধভাবে অনেক অফিস/ব্যবসার ইমেইল ম্যানেজ করা (যেমন Google Workspace) — তাহলে অফিসিয়াল Google Workspace বা Gmail API ব্যবহার করতে হবে, এবং প্রতিটি অ্যাক্সেসের জন্য ব্যবহারকারীর সম্মতি ও OAuth প্রক্রিয়া আবশ্যক। আমি সেই ইন্টিগ্রেশনে সাহায্য করতে পারি যদি আপনি বৈধ পথে যেতে চান।</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // DOM refs
+    const nameEl = document.getElementById('name');
+    const domainEl = document.getElementById('domain');
+    const previewEl = document.getElementById('preview');
+    const subjectEl = document.getElementById('subject');
+    const bodyEl = document.getElementById('body');
+    const openMailBtn = document.getElementById('openMail');
+    const copyPreviewBtn = document.getElementById('copyPreview');
+    const createLinkBtn = document.getElementById('createLink');
+    const generateCodeBtn = document.getElementById('generateCode');
+    const codePreview = document.getElementById('codePreview');
+    const copyCodeBtn = document.getElementById('copyCode');
+
+    const bulkCount = document.getElementById('bulkCount');
+    const bulkGenerate = document.getElementById('bulkGenerate');
+    const bulkList = document.getElementById('bulkList');
+    const downloadCSV = document.getElementById('downloadCSV');
+
+    function updatePreview(){
+      const name = (nameEl.value || 'your.name').trim();
+      const domain = domainEl.value;
+      previewEl.textContent = name + '@' + domain;
+    }
+
+    nameEl.addEventListener('input', updatePreview);
+    domainEl.addEventListener('change', updatePreview);
+    updatePreview();
+
+    // copy helper
+    async function doCopy(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        alert('Copied to clipboard!');
+      }catch(e){
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); ta.remove();
+        alert('Copied (fallback)');
+      }
+    }
+
+    copyPreviewBtn.addEventListener('click', ()=> {
+      doCopy(previewEl.textContent);
+    });
+
+    openMailBtn.addEventListener('click', ()=> {
+      // mailto link (note: this only opens user's mail client with fields prefilled)
+      const to = previewEl.textContent;
+      const subject = encodeURIComponent(subjectEl.value || '');
+      const body = encodeURIComponent(bodyEl.value || '');
+      const mailto = `mailto:${to}?subject=${subject}&body=${body}`;
+      window.location.href = mailto;
+    });
+
+    createLinkBtn.addEventListener('click', async ()=> {
+      const to = previewEl.textContent;
+      const subject = encodeURIComponent(subjectEl.value || '');
+      const body = encodeURIComponent(bodyEl.value || '');
+      const mailto = `mailto:${to}?subject=${subject}&body=${body}`;
+      await doCopy(mailto);
+    });
+
+    // Simulate verification code generator
+    generateCodeBtn.addEventListener('click', ()=> {
+      const code = Math.floor(100000 + Math.random()*900000).toString();
+      codePreview.textContent = code;
+    });
+
+    copyCodeBtn.addEventListener('click', ()=> {
+      doCopy(codePreview.textContent);
+    });
+
+    // Bulk generate fake addresses for testing (local only)
+    function sanitizeNameForEmail(base, idx){
+      // create variations, safe for demo
+      const clean = (base || 'user').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,20);
+      return `${clean}${idx}`;
+    }
+
+    bulkGenerate.addEventListener('click', ()=>{
+      const count = Math.max(1, Math.min(5000, Number(bulkCount.value) || 10));
+      const base = (nameEl.value || 'user').trim() || 'user';
+      const domain = domainEl.value;
+      const arr = [];
+      for(let i=1;i<=count;i++){
+        arr.push(`${sanitizeNameForEmail(base,i)}@${domain}`);
+      }
+      // render
+      bulkList.innerHTML = arr.map(e => `<div style="padding:6px 4px;border-bottom:1px dashed #f1f5f9;font-family:monospace">${e}</div>`).join('');
+      // store on element for download
+      bulkList.dataset.csv = arr.join('\n');
+    });
+
+    // download CSV
+    downloadCSV.addEventListener('click', ()=>{
+      const csv = bulkList.dataset.csv || '';
+      if(!csv){ alert('First generate the list.'); return; }
+      const blob = new Blob([csv], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'emails_list.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+    });
+
+  </script>
+</body>
+</html>
